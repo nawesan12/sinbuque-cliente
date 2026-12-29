@@ -129,6 +129,54 @@ def android():
     return len(DENSIDADES) * 4
 
 
+MAC_ICNS = "../flutter/macos/Runner/AppIcon.icns"
+
+
+def mac():
+    """El ícono de la app y el de la barra de menú de macOS.
+
+    En macOS el squircle no llena el lienzo: la grilla de Apple lo deja en 824 de 1024,
+    centrado, y el resto es transparente. Un ícono a sangre se ve más grande que todos los
+    demás en el Dock.
+
+    El .icns lo arma `iconutil`, que sólo existe en una Mac: en otro sistema se saltea.
+    """
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+
+    def con_margen(tam):
+        lienzo = Image.new("RGBA", (tam, tam), (0, 0, 0, 0))
+        interior = round(tam * 824 / 1024)
+        cuadro = dibujar(interior)
+        lienzo.paste(cuadro, ((tam - interior) // 2, (tam - interior) // 2), cuadro)
+        return lienzo
+
+    con_margen(1024).save("mac-icon.png")
+
+    # La de la barra de menú se usa como plantilla («template»): macOS mira sólo el alfa y
+    # la pinta de blanco o de negro según el tema. Por eso va negra sobre transparente.
+    marca = silueta()
+    for nombre, tam in (("mac-tray-dark-x2.png", 60), ("mac-tray-light-x2.png", 48)):
+        blanca = centrada(marca, tam, 0.86)
+        negra = Image.new("RGBA", blanca.size, (0, 0, 0, 0))
+        negra.putalpha(blanca.getchannel("A"))
+        negra.save(nombre)
+
+    if not shutil.which("iconutil"):
+        print("mac: sin iconutil, no se regenera", MAC_ICNS)
+        return 3
+    with tempfile.TemporaryDirectory() as tmp:
+        carpeta = os.path.join(tmp, "AppIcon.iconset")
+        os.mkdir(carpeta)
+        for t in (16, 32, 128, 256, 512):
+            con_margen(t).save(f"{carpeta}/icon_{t}x{t}.png")
+            con_margen(t * 2).save(f"{carpeta}/icon_{t}x{t}@2x.png")
+        subprocess.run(["iconutil", "-c", "icns", carpeta, "-o", MAC_ICNS], check=True)
+    return 4
+
+
 if __name__ == "__main__":
     grande = dibujar(1024)
     grande.save("icon.png")
@@ -142,3 +190,4 @@ if __name__ == "__main__":
                 sizes=[(t, t) for t in tamanios])
     print("listo:", ", ".join(str(t) for t in tamanios))
     print("android:", android(), "archivos en", "/".join(DENSIDADES))
+    print("mac:", mac(), "archivos")
