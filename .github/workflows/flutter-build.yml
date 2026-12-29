@@ -666,9 +666,21 @@ jobs:
         with:
           submodules: recursive
 
+      # En Intel, `brew install llvm` compila LLVM desde el código (Homebrew ya casi no
+      # tiene binarios para x86_64) y se quedaba más de media hora sin terminar. Ahí va el
+      # LLVM precompilado, como en Windows.
+      - name: Install LLVM and Clang (Intel)
+        if: ${{ matrix.job.arch == 'x86_64' }}
+        uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
       - name: Install build runtime
         run: |
-          brew install llvm create-dmg
+          if [ "${{ matrix.job.arch }}" = "aarch64" ]; then
+            brew install llvm
+          fi
+          brew install create-dmg
           if command -v pkg-config &>/dev/null; then
               echo "pkg-config is already installed"
           else
