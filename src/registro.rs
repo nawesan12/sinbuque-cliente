@@ -18,7 +18,6 @@ use std::{
     collections::{HashMap, HashSet},
     fs::{self, File, OpenOptions},
     io::{Read, Seek, SeekFrom},
-    os::windows::fs::OpenOptionsExt,
     path::{Path, PathBuf},
     time::{Duration, Instant, SystemTime},
 };
@@ -65,7 +64,9 @@ pub fn start(proceso: &str) {
     });
 }
 
+#[cfg(windows)]
 fn tomar_candado(dir: &Path) -> Option<File> {
+    use std::os::windows::fs::OpenOptionsExt;
     fs::create_dir_all(dir).ok()?;
     OpenOptions::new()
         .create(true)
@@ -73,6 +74,22 @@ fn tomar_candado(dir: &Path) -> Option<File> {
         .share_mode(0)
         .open(dir.join(CANDADO))
         .ok()
+}
+
+// En macOS abrir un archivo no lo traba: el candado es un flock exclusivo, que el
+// sistema suelta solo cuando el proceso muere.
+#[cfg(not(windows))]
+fn tomar_candado(dir: &Path) -> Option<File> {
+    use hbb_common::libc;
+    use std::os::unix::io::AsRawFd;
+    fs::create_dir_all(dir).ok()?;
+    let f = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .open(dir.join(CANDADO))
+        .ok()?;
+    let r = unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+    (r == 0).then_some(f)
 }
 
 fn cargar_estado(dir: &Path) -> HashMap<String, u64> {

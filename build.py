@@ -417,7 +417,12 @@ def build_flutter_dmg(version, features):
     mac_arch = 'arm64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x86_64'
     system2(
         f'FLUTTER_XCODE_ARCHS={mac_arch} FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter build macos --release')
-    system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/RustDesk.app/Contents/MacOS/')
+    # SinBuque: el .app se llama como PRODUCT_NAME (AppInfo.xcconfig), no «RustDesk».
+    # Con el nombre fijo, el cp fallaba y cortaba el build de macOS.
+    with open('macos/Runner/Configs/AppInfo.xcconfig') as f:
+        product_name = next(l.split('=', 1)[1].strip() for l in f
+                            if l.startswith('PRODUCT_NAME'))
+    system2(f'cp -rf ../target/release/service "./build/macos/Build/Products/Release/{product_name}.app/Contents/MacOS/"')
     '''
     system2(
         "create-dmg --volname \"RustDesk Installer\" --window-pos 200 120 --window-size 800 400 --icon-size 100 --app-drop-link 600 185 --icon RustDesk.app 200 190 --hide-extension RustDesk.app rustdesk.dmg ./build/macos/Build/Products/Release/RustDesk.app")

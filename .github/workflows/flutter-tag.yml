@@ -11,6 +11,8 @@ on:
           - ambas
           - android
           - windows
+          - macos
+          - todas
         default: ambas
   push:
     tags:

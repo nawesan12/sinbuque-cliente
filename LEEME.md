@@ -74,5 +74,14 @@ adb shell getprop ro.product.cpu.abi     # tiene que decir arm64-v8a
 Para sumar otra arquitectura alcanza con agregar una entrada a la matriz del job
 `build-for-android`; los pasos ya están parametrizados.
 
+**macOS** sale eligiendo `macos` (o `todas`) en *Run workflow*: un `.dmg` para Intel
+(`x86_64`) y otro para Apple Silicon (`aarch64`). No hay cuenta de desarrollador de Apple,
+así que la app va firmada «ad hoc» y sin notarizar: la primera vez que se abre hay que hacer
+clic derecho → **Abrir**, o sacarle la cuarentena:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/SinBuque.app
+```
+
 No se puede compilar en un servidor Linux: la interfaz es Flutter y `flutter build windows`
 sólo corre sobre Windows. El APK sí se podría, pero no hay motivo: Actions ya lo hace.

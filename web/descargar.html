@@ -234,17 +234,20 @@
 
       #es-windows:checked ~ .equipos [for="es-windows"],
       #es-android:checked ~ .equipos [for="es-android"],
-      #es-celu:checked ~ .equipos [for="es-celu"] {
+      #es-celu:checked ~ .equipos [for="es-celu"],
+      #es-mac:checked ~ .equipos [for="es-mac"] {
         border-color: var(--marca);
         background: var(--marca-tenue);
       }
       #es-windows:checked ~ .equipos [for="es-windows"] svg,
       #es-android:checked ~ .equipos [for="es-android"] svg,
-      #es-celu:checked ~ .equipos [for="es-celu"] svg { color: var(--marca); }
+      #es-celu:checked ~ .equipos [for="es-celu"] svg,
+      #es-mac:checked ~ .equipos [for="es-mac"] svg { color: var(--marca); }
       .elector:focus-visible ~ .equipos .equipo { }
       #es-windows:focus-visible ~ .equipos [for="es-windows"],
       #es-android:focus-visible ~ .equipos [for="es-android"],
-      #es-celu:focus-visible ~ .equipos [for="es-celu"] {
+      #es-celu:focus-visible ~ .equipos [for="es-celu"],
+      #es-mac:focus-visible ~ .equipos [for="es-mac"] {
         outline: 3px solid var(--marca);
         outline-offset: 3px;
       }
@@ -253,7 +256,8 @@
       .camino { display: none; }
       #es-windows:checked ~ .camino.windows,
       #es-android:checked ~ .camino.android,
-      #es-celu:checked ~ .camino.celu { display: block; animation: entrar 0.28s ease both; }
+      #es-celu:checked ~ .camino.celu,
+      #es-mac:checked ~ .camino.mac { display: block; animation: entrar 0.28s ease both; }
 
       @keyframes entrar {
         from { opacity: 0; transform: translateY(6px); }
@@ -289,6 +293,22 @@
         letter-spacing: 0;
       }
       .bajar svg { width: 26px; height: 26px; flex: none; }
+
+      /* En Mac hay dos archivos y uno solo es el bueno para cada máquina. El de Intel va
+         en contorno: las Mac nuevas son todas de chip Apple, y dos botones iguales
+         obligarían a leer antes de saber cuál es el «normal». */
+      .bajar + .bajar { margin-top: 0.7rem; }
+      .bajar.otra {
+        background: var(--papel);
+        color: var(--marca);
+        box-shadow: inset 0 0 0 2px var(--marca);
+      }
+      .bajar.otra:hover { background: var(--marca-tenue); }
+      .cual {
+        margin: 1.4rem 0 0;
+        color: var(--tinta-media);
+        font-size: 0.97rem;
+      }
 
       /* ── Los pasos ───────────────────────────────────────────────────────────────
          Van numerados porque son una secuencia real: cada uno no se puede hacer antes
@@ -457,6 +477,7 @@
            mira hacia adelante. -->
       <input class="elector" type="radio" name="equipo" id="es-windows" checked />
       <input class="elector" type="radio" name="equipo" id="es-android" />
+      <input class="elector" type="radio" name="equipo" id="es-mac" />
       <input class="elector" type="radio" name="equipo" id="es-celu" />
 
       <h2 class="pregunta">¿Qué equipo es?</h2>
@@ -469,6 +490,15 @@
           </svg>
           <b>Una computadora</b>
           <small>Con Windows</small>
+        </label>
+
+        <label class="equipo" for="es-mac">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="11" rx="1.8" />
+            <path d="M2 19h20l-1.5-4h-17z" />
+          </svg>
+          <b>Una Mac</b>
+          <small>MacBook, iMac o Mac mini</small>
         </label>
 
         <label class="equipo" for="es-android">
@@ -517,6 +547,34 @@
             negro; el monitor sí se puede apagar con su botón, eso no molesta.
           </p>
         </div>
+      </div>
+
+      <!-- ── Mac ─────────────────────────────────────────────────────────────────── -->
+      <div class="camino mac">
+        <p class="cual">
+          Fijate cuál es la tuya: menú <b>Apple</b> (la manzana, arriba a la izquierda) →
+          <b>Acerca de esta Mac</b>. Si dice <b>Chip Apple M1, M2, M3…</b>, es la primera; si
+          dice <b>Procesador Intel</b>, la segunda.
+        </p>
+
+        <a class="bajar" href="/SinBuque-Mac-Apple.dmg">
+          <span>Mac con chip Apple<small>M1, M2, M3 o más nueva · 25 MB</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v13M6 11l6 6 6-6M4 21h16" />
+          </svg>
+        </a>
+        <a class="bajar otra" href="/SinBuque-Mac-Intel.dmg">
+          <span>Mac con Intel<small>Las de antes de 2021 · 31 MB</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v13M6 11l6 6 6-6M4 21h16" />
+          </svg>
+        </a>
+
+        <ol class="pasos">
+          <li><span>Abrí el archivo que se bajó y <b>arrastrá SinBuque</b> a la carpeta <b>Aplicaciones</b>.</span></li>
+          <li><span>Abrilo. La Mac va a decir que no puede verificarlo. Es normal: <b>Ajustes del Sistema</b> → <b>Privacidad y seguridad</b>, bajá hasta el final y tocá <b>Abrir igualmente</b>.</span></li>
+          <li><span>Dale los permisos que pide: <b>Grabación de pantalla</b> y <b>Accesibilidad</b>. Hacen falta los dos.</span></li>
+        </ol>
       </div>
 
       <!-- ── Android ────────────────────────────────────────────────────────────── -->
@@ -601,7 +659,8 @@
 
         <p class="nota-final">
           ¿Se bajó el que no era? Volvé arriba y cambiá el equipo. El archivo de Windows
-          termina en <code>.exe</code> y el de Android en <code>.apk</code>.
+          termina en <code>.exe</code>, el de Mac en <code>.dmg</code> y el de Android en
+          <code>.apk</code>.
         </p>
       </section>
     </main>

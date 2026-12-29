@@ -64,13 +64,14 @@ lazy_static::lazy_static! {
 // process restarts). A site that blocks 21116 but not 443 keeps working.
 const WS_FALLBACK_AFTER_SECS: u64 = 45;
 // Without an answer for this long and nobody connected, the --server process
-// exits and the Windows service launches a fresh one. On 2026-11-25 a controlled
+// exits and the Windows service (or launchd on macOS, through the agent plist's
+// KeepAlive/SuccessfulExit=false) launches a fresh one. On 2026-11-25 a controlled
 // PC stopped registering and stayed "offline" until someone rebooted it by hand.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 const SERVER_ACK_TIMEOUT_SECS: u64 = 120;
 // A session that is still open keeps the process alive longer, but not forever:
 // a relay can stay open with nothing behind it.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 const SERVER_ACK_TIMEOUT_BUSY_SECS: u64 = 600;
 
 fn secs_since_start() -> u64 {
@@ -116,7 +117,7 @@ fn start_server_ack_watchdog_() {
             config::set_ws_fallback(true);
             RendezvousMediator::restart();
         }
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos"))]
         if crate::platform::is_installed() && crate::is_server() {
             // try_lock: if this lock is the one that is stuck, nobody is being served.
             let busy = crate::server::AUTHED_CONNS
