@@ -667,14 +667,9 @@ jobs:
           submodules: recursive
 
       # En Intel, `brew install llvm` compila LLVM desde el código (Homebrew ya casi no
-      # tiene binarios para x86_64) y se quedaba más de media hora sin terminar. Ahí va el
-      # LLVM precompilado, como en Windows.
-      - name: Install LLVM and Clang (Intel)
-        if: ${{ matrix.job.arch == 'x86_64' }}
-        uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
-        with:
-          version: ${{ env.LLVM_VERSION }}
-
+      # tiene binarios para x86_64) y se quedaba más de media hora sin terminar. Ahí no se
+      # instala: bindgen usa el libclang que trae Xcode. (install-llvm-action no tiene
+      # LLVM 15 para darwin x64.)
       - name: Install build runtime
         run: |
           if [ "${{ matrix.job.arch }}" = "aarch64" ]; then
